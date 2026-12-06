@@ -1,0 +1,26 @@
+# Clínica / Asistente · tablet edition (v11)
+
+Academic clinical-history assistant (Spanish, Mexico), installable on an Android tablet as a web app (PWA).
+Patient records are stored **only on the device** (IndexedDB); nothing in this repository contains patient data.
+
+## Install on the tablet
+1. Open the GitHub Pages URL in **Chrome** on the tablet.
+2. Menu ⋮ → **Add to home screen / Install app**.
+3. Open it from the home screen icon (full screen, works offline except AI and dictation).
+4. ⚙ Configuración: paste the OpenAI API key, pick a model, set the backup password.
+
+## How it is built
+No build step, no dependencies: plain HTML/CSS/JS. Scripts are classic scripts sharing globals and **load order matters** (see `index.html`):
+
+| Files | Content |
+|---|---|
+| `js/01`–`js/12` | v1–v10 code, split from the original single file without changes (each version extends the previous one by wrapping functions). |
+| `js/20-identity.js` | Real identification fields, age from birth date, searchable patient list. |
+| `js/21-storage.js` | Autosave to IndexedDB, encrypted backups (same format as v10) shared via Android share sheet. |
+| `js/22-ai-openai.js` | OpenAI calls from the device (Responses API, Chat Completions fallback), automatic de-identification. |
+| `js/23-tablet-ui.js` | Configuración page, layout toggles, dictation. |
+| `js/30-boot.js` | Start-up and service worker registration. |
+| `sw.js` | Offline cache (network first). Add new files to `FILES`. |
+
+## Update
+Edit, test locally (`python -m http.server` in this folder, open `http://127.0.0.1:8000`), then `git push`. The tablet picks up the new version the next time the app is opened with internet.

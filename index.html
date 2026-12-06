@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#102b3c">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Clínica / Asistente</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/tablet.css">
+</head>
+<body>
+<header>
+  <button class="icon-btn" onclick="toggleNav()" aria-label="Mostrar u ocultar módulos">☰</button>
+  <div class="brand"><strong>CLÍNICA<span> / </span>Asistente</strong><small>Historia clínica académica · México</small></div>
+  <span class="tag" id="status">Cargando…</span>
+  <div class="row actions">
+    <button onclick="go('exp')">Expedientes</button>
+    <button onclick="go('tools')">Calculadoras</button>
+    <button onclick="go('export')">Exportar</button>
+    <button id="backupBtn" onclick="quickBackup()">Respaldo</button>
+    <button onclick="toggleSide()">Asistencia</button>
+    <button class="icon-btn" onclick="go('config')" aria-label="Configuración">⚙</button>
+  </div>
+</header>
+<div class="shell"><nav id="nav"></nav><main id="main"></main><aside id="side"></aside></div>
+<div class="backdrop" onclick="closeDrawers()"></div>
+<div id="printout"></div>
+<div id="toast" role="status"></div>
+<!-- Load order matters: later files extend functions defined in earlier ones (v1 → v10 → tablet edition). -->
+<script src="js/01-core.js"></script>
+<script src="js/02-data-base.js"></script>
+<script src="js/03-app-core.js"></script>
+<script src="js/04-v2-guided.js"></script>
+<script src="js/05-v4-presentation.js"></script>
+<script src="js/06-v5-bibliography.js"></script>
+<script src="js/07-v6-materials.js"></script>
+<script src="js/08-v7-drugs-data.js"></script>
+<script src="js/09-v8-pharmacology.js"></script>
+<script src="js/10-v9-vaccination.js"></script>
+<script src="js/11-v9-interview.js"></script>
+<script src="js/12-v10-contextual.js"></script>
+<script src="js/20-identity.js"></script>
+<script src="js/21-storage.js"></script>
+<script src="js/22-ai-openai.js"></script>
+<script src="js/23-tablet-ui.js"></script>
+<script src="js/30-boot.js"></script>
+</body>
+</html>

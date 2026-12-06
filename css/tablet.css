@@ -1,0 +1,278 @@
+/* Tablet edition: touch sizes, sticky header, independent scrolling for menu and help, drawers on narrow screens.
+   Loaded after app.css, so equal-specificity rules here win. */
+:root {
+  --hdr: 62px;
+  --navw: 230px;
+  --sidew: 320px;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  font-size: 16px;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+
+/* Header */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  min-height: var(--hdr);
+  padding: 8px 14px;
+  padding-top: max(8px, env(safe-area-inset-top));
+  flex-wrap: nowrap;
+  gap: 10px;
+  justify-content: flex-start;
+}
+header .brand {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+  min-width: 0;
+}
+header .brand strong {
+  font-size: 19px;
+  white-space: nowrap;
+}
+header .brand span {
+  color: #087c78;
+}
+header .brand small {
+  white-space: nowrap;
+}
+header .actions {
+  margin-left: auto;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 6px;
+}
+header .actions button {
+  white-space: nowrap;
+}
+#status {
+  white-space: nowrap;
+}
+#status.warn {
+  background: #ffe1e1;
+  color: #8a1f1f;
+  font-weight: 600;
+}
+#backupBtn.due {
+  border-color: #bf791b;
+  background: #fff4e2;
+  color: #7a4a00;
+  font-weight: 600;
+}
+#backupBtn.due::after {
+  content: " •";
+  color: #bf791b;
+}
+.icon-btn {
+  font-size: 20px;
+  min-width: 46px;
+  padding: 6px 10px;
+}
+
+/* Three columns; menu and help scroll on their own */
+.shell {
+  display: grid;
+  grid-template-columns: var(--navw) minmax(0, 1fr) var(--sidew);
+  min-height: calc(100vh - var(--hdr));
+}
+nav,
+aside {
+  position: sticky;
+  top: var(--hdr);
+  height: calc(100vh - var(--hdr));
+  height: calc(100dvh - var(--hdr));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+aside {
+  grid-column: auto;
+}
+main {
+  padding: 18px 22px 80px;
+}
+body.nav-off {
+  --navw: 0px;
+}
+body.nav-off nav {
+  display: none;
+}
+body.side-off {
+  --sidew: 0px;
+}
+body.side-off aside {
+  display: none;
+}
+
+/* Medium widths (small landscape tablets, portrait): help panel becomes a drawer from the right */
+@media (max-width: 1180px) {
+  :root {
+    --sidew: 0px;
+  }
+  aside {
+    display: none;
+    position: fixed;
+    right: 0;
+    top: var(--hdr);
+    width: min(400px, 88vw);
+    z-index: 25;
+    box-shadow: -6px 0 24px #10283a40;
+  }
+  body.side-open aside {
+    display: block;
+  }
+  header .brand small {
+    display: none;
+  }
+}
+/* Portrait tablet: compact header */
+@media (max-width: 960px) {
+  header .brand {
+    display: none;
+  }
+  header .actions button {
+    padding: 8px 10px;
+  }
+}
+/* Narrow (phone or split screen): menu becomes a drawer from the left */
+@media (max-width: 760px) {
+  .shell {
+    display: block;
+  }
+  nav {
+    display: none;
+    position: fixed;
+    left: 0;
+    top: var(--hdr);
+    width: min(300px, 85vw);
+    z-index: 25;
+    flex-direction: column;
+    padding: 14px 10px;
+    box-shadow: 6px 0 24px #10283a40;
+  }
+  body.nav-open nav {
+    display: block;
+  }
+  nav button {
+    white-space: normal;
+    width: 100%;
+  }
+  header .brand {
+    display: none;
+  }
+  main {
+    padding: 14px 12px 80px;
+  }
+}
+.backdrop {
+  display: none;
+  position: fixed;
+  inset: var(--hdr) 0 0 0;
+  background: #10283a55;
+  z-index: 24;
+}
+@media (max-width: 1180px) {
+  body.side-open .backdrop {
+    display: block;
+  }
+}
+@media (max-width: 760px) {
+  body.nav-open .backdrop {
+    display: block;
+  }
+}
+
+/* Touch targets */
+button {
+  min-height: 44px;
+  touch-action: manipulation;
+}
+button.mini {
+  min-height: 38px;
+  padding: 6px 12px;
+}
+nav button {
+  padding: 11px 12px;
+  min-height: 44px;
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+select,
+textarea {
+  font-size: 16px;
+  min-height: 46px;
+  padding: 10px;
+}
+textarea {
+  min-height: 110px;
+}
+input[type="checkbox"],
+input[type="radio"] {
+  width: 22px;
+  height: 22px;
+  vertical-align: middle;
+  margin: 0 8px 0 0;
+}
+label:has(> input[type="checkbox"]) {
+  display: flex;
+  align-items: center;
+  font-weight: 500;
+  min-height: 44px;
+}
+summary {
+  min-height: 40px;
+  display: list-item;
+  padding: 6px 0;
+}
+.grid {
+  gap: 14px 16px;
+}
+.sym {
+  grid-template-columns: minmax(0, 1fr) 190px;
+}
+@media (max-width: 760px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sym {
+    grid-template-columns: minmax(0, 1fr) 150px;
+  }
+}
+
+/* Expedientes */
+.patient-card h2 {
+  margin: 0;
+}
+.patient-card details {
+  border: 0;
+  padding: 6px 0 0;
+}
+#toast {
+  bottom: max(16px, env(safe-area-inset-bottom));
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  max-width: min(560px, 92vw);
+  font-size: 15px;
+  z-index: 40;
+}
+.scope-ai pre,
+#aiResult pre {
+  background: #f7fafb;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px;
+}
+
+@media print {
+  .backdrop {
+    display: none !important;
+  }
+}
