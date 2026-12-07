@@ -1,7 +1,7 @@
 // Offline support. Network first (so updates arrive as soon as they are published),
 // falling back to the cached copy when there is no connection or the network is slow.
 // Only same-origin files are handled; requests to OpenAI always go straight to the network.
-const CACHE = "clinica-v12";
+const CACHE = "clinica-v13";
 const FILES = [
   "./",
   "index.html",
@@ -27,6 +27,8 @@ const FILES = [
   "js/22-ai-openai.js",
   "js/23-tablet-ui.js",
   "js/24-ai-fuel.js",
+  "js/25-print-form.js",
+  "vendor/pdf-lib.min.js",
   "js/30-boot.js",
 ];
 self.addEventListener("install", (e) => {

@@ -1,7 +1,7 @@
 // Tablet edition · pages (Expedientes, Asistente de IA, Configuración), layout toggles, dictation.
 "use strict";
 
-const APP_VERSION = "11.1";
+const APP_VERSION = "11.2";
 sections.push(["config", "Configuración"]);
 
 // ---- Configuration page ----

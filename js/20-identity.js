@@ -13,13 +13,29 @@ const idFields = [
   ["cama", "Cama / número de expediente", "text"],
 ];
 fields.ficha.unshift(...idFields);
+// Fields of page 1 of the printed form that v10 kept combined in one box.
+fields.ficha.push(
+  ["hora_fin", "Hora de fin", "time"],
+  ["residencia", "Lugar de residencia", "text"],
+  ["religion", "Religión", "text"],
+  ["escolaridad", "Escolaridad", "text"],
+  ["discapacidad", "Discapacidad", "select", "No|Sí"],
+  ["discap_det", "Discapacidad: especifique", "text"],
+  ["espanol", "Habla español", "select", "Sí|No"],
+  ["lengua", "Lengua indígena (especifique)", "text"],
+  ["otroidioma", "Otro idioma (especifique)", "text"],
+);
 // Keys never sent to the AI. Includes the ones v10 already excluded.
-const ID_KEYS = new Set([...idFields.map((a) => a[0]), "alias", "fecha", "hora", "servicio", "informante", "autor", "contexto"]);
+const ID_KEYS = new Set([...idFields.map((a) => a[0]), "alias", "fecha", "hora", "hora_fin", "servicio", "informante", "autor", "contexto", "residencia"]);
 const NAME_KEYS = ["nombre", "ap_pat", "ap_mat"];
 
 changeLabel("ficha", "alias", "Código interno (opcional)");
 changeLabel("ficha", "servicio", "Servicio / contexto");
-changeLabel("ficha", "contexto", "Lugar de residencia, cultura y religión");
+changeLabel("ficha", "contexto", "Cultura, creencias y contexto relevantes");
+changeLabel("ficha", "hora", "Hora de inicio");
+changeLabel("ficha", "ocupacion", "Ocupación");
+changeLabel("ficha", "civil", "Estado civil / convivencia");
+changeLabel("ficha", "idioma", "Comunicación: idioma preferido y apoyos");
 Object.assign(guides, {
   alias: "Opcional: un código corto para identificar el caso en listas (por ejemplo, la cama).",
   nombre: "Confirma la escritura con el paciente o con su identificación.",
@@ -33,9 +49,9 @@ Object.assign(guides, {
 // Identification groups, following page 1 of the original form.
 (() => {
   const plan = [
-    ["Datos de la historia clínica", ["fecha", "hora", "servicio", "autor", "interrog", "informante"]],
-    ["Ficha de identificación", ["ap_pat", "ap_mat", "nombre", "fnac", "edad", "sexo", "etapa", "lnac", "contexto", "domicilio", "telefono", "cama", "alias"]],
-    ["Datos sociodemográficos", ["ocupacion", "civil", "idioma"]],
+    ["Datos de la historia clínica", ["fecha", "hora", "hora_fin", "servicio", "autor", "interrog", "informante"]],
+    ["Ficha de identificación", ["ap_pat", "ap_mat", "nombre", "fnac", "edad", "sexo", "etapa", "religion", "lnac", "residencia", "domicilio", "telefono", "cama", "alias"]],
+    ["Datos sociodemográficos", ["ocupacion", "escolaridad", "civil", "discapacidad", "discap_det", "espanol", "lengua", "otroidioma", "idioma", "contexto"]],
   ];
   const used = new Set(plan.flatMap((g) => g[1]));
   const rest = fields.ficha.map((a) => a[0]).filter((k) => !used.has(k));
@@ -81,7 +97,7 @@ newVisit = function (p) {
     prev = a[a.length - 2],
     now = a[a.length - 1];
   if (!prev) return;
-  for (let k of [...idFields.map((x) => x[0]), "contexto", "ocupacion", "civil", "idioma"]) if (prev.f[k] && !now.f[k]) now.f[k] = prev.f[k];
+  for (let k of [...idFields.map((x) => x[0]), "contexto", "ocupacion", "civil", "idioma", "residencia", "religion", "escolaridad", "discapacidad", "discap_det", "espanol", "lengua", "otroidioma"]) if (prev.f[k] && !now.f[k]) now.f[k] = prev.f[k];
   if (now.f.fnac) now.f.edad = ageFrom(now.f.fnac) || now.f.edad;
   persist();
   renderMain();

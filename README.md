@@ -20,6 +20,8 @@ No build step, no dependencies: plain HTML/CSS/JS. Scripts are classic scripts s
 | `js/22-ai-openai.js` | OpenAI calls from the device (Responses API, Chat Completions fallback), automatic de-identification. |
 | `js/23-tablet-ui.js` | Configuración page, layout toggles, dictation. |
 | `js/24-ai-fuel.js` | AI fuel gauge: credit left, tokens per clinical history, histories left. |
+| `js/25-print-form.js` | "PDF" button: fills the original 8-page form with everything recorded so far; overflow goes to an annex page. The blank form is loaded once on the device and is **not** in this repository. |
+| `vendor/pdf-lib.min.js` | [pdf-lib](https://pdf-lib.js.org) 1.17.1 (MIT, see `vendor/pdf-lib.LICENSE.md`), loaded only when generating a PDF. |
 | `js/30-boot.js` | Start-up and service worker registration. |
 | `sw.js` | Offline cache (network first). Add new files to `FILES`. |
 
