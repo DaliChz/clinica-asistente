@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#102b3c">
+<meta name="theme-color" content="#1e2147">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Clínica / Asistente</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -11,21 +11,22 @@
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/tablet.css">
+<link rel="stylesheet" href="css/design.css">
 </head>
 <body>
 <header>
-  <button class="icon-btn" onclick="toggleNav()" aria-label="Mostrar u ocultar módulos">☰</button>
-  <div class="brand"><strong>CLÍNICA<span> / </span>Asistente</strong><small>Historia clínica académica · México</small></div>
+  <button class="icon-btn" onclick="toggleNav()" aria-label="Mostrar u ocultar módulos"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <div class="brand"><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg></span><span class="brand-txt"><strong>Clínica<span> / </span>Asistente</strong><small>Historia clínica académica · México</small></span></div>
   <span class="tag" id="status">Cargando…</span>
   <button class="tag" id="fuelChip" hidden onclick="go('config')" aria-label="Saldo de IA"></button>
   <div class="row actions">
-    <button onclick="go('exp')">Expedientes</button>
-    <button onclick="go('tools')">Calculadoras</button>
-    <button onclick="go('export')">Exportar</button>
-    <button onclick="printForm()" title="PDF del formato de historia clínica">PDF</button>
-    <button id="backupBtn" onclick="quickBackup()">Respaldo</button>
-    <button onclick="toggleSide()">Asistencia</button>
-    <button class="icon-btn" onclick="go('config')" aria-label="Configuración">⚙</button>
+    <button onclick="go('exp')" title="Expedientes"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="lbl">Expedientes</span></button>
+    <button onclick="go('tools')" title="Calculadoras"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6zM9 7h6M9 12h1M14 12h1M9 16h1M14 16h1"/></svg><span class="lbl">Calculadoras</span></button>
+    <button onclick="go('export')" title="Exportar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg><span class="lbl">Exportar</span></button>
+    <button onclick="printForm()" title="PDF del formato de historia clínica"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4V10h16v8h-2M7 14h10v7H7z"/></svg><span>PDF</span></button>
+    <button id="backupBtn" onclick="quickBackup()"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg><span class="lbl">Respaldo</span></button>
+    <button onclick="toggleSide()" title="Asistencia"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3zM15 4v16"/></svg><span class="lbl">Asistencia</span></button>
+    <button class="icon-btn" onclick="go('config')" aria-label="Configuración" title="Configuración"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button>
   </div>
 </header>
 <div class="shell"><nav id="nav"></nav><main id="main"></main><aside id="side"></aside></div>
@@ -53,6 +54,7 @@
 <script src="js/25-print-form.js"></script>
 <script src="js/26-v12-record.js"></script>
 <script src="js/27-ai-assist.js"></script>
+<script src="js/28-design.js"></script>
 <script src="js/30-boot.js"></script>
 </body>
 </html>

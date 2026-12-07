@@ -1,11 +1,11 @@
 /* Original v10 styles. Tablet adjustments live in tablet.css. */
 :root {
-  --nav: #102b3c;
-  --ink: #173244;
-  --muted: #526b79;
-  --teal: #087c78;
-  --line: #dce5e9;
-  --bg: #f1f5f7;
+  --nav: #1e2147;
+  --ink: #1d2240;
+  --muted: #646b8c;
+  --teal: #4453c7;
+  --line: #e3e6f0;
+  --bg: #f4f5fa;
 }
 * {
   box-sizing: border-box;
@@ -44,7 +44,7 @@ button.danger {
   color: #a32a2a;
 }
 a {
-  color: #08716d;
+  color: #3d4bb8;
 }
 header {
   background: white;
@@ -71,7 +71,7 @@ small,
 nav {
   background: var(--nav);
   padding: 18px 12px;
-  color: #e1edf2;
+  color: #c9cdf0;
 }
 nav button {
   display: block;
@@ -84,12 +84,12 @@ nav button {
   padding: 9px 12px;
 }
 nav button.active {
-  background: #275065;
+  background: #2e3366;
   color: white;
   font-weight: 650;
 }
 nav small {
-  color: #b8d1dc;
+  color: #8f95c9;
 }
 main,
 aside {
@@ -97,7 +97,7 @@ aside {
   min-width: 0;
 }
 aside {
-  background: #e8eff2;
+  background: #f9fafd;
   border-left: 1px solid var(--line);
 }
 h1 {
@@ -118,7 +118,7 @@ h3 {
   border-radius: 12px;
   padding: 18px;
   margin: 14px 0;
-  box-shadow: 0 2px 6px #17324408;
+  box-shadow: 0 2px 6px #1d224008;
 }
 .grid {
   display: grid;
@@ -137,7 +137,7 @@ input:not([type="checkbox"]),
 textarea,
 select {
   width: 100%;
-  border: 1px solid #c7d5dc;
+  border: 1px solid #d3d7e6;
   border-radius: 7px;
   padding: 9px;
   background: white;
@@ -150,7 +150,7 @@ textarea {
 textarea:focus,
 input:focus,
 select:focus {
-  outline: 2px solid #7bc4be;
+  outline: 2px solid #9aa5ec;
   outline-offset: 1px;
 }
 .row {
@@ -168,7 +168,7 @@ select:focus {
 .tag {
   display: inline-block;
   border-radius: 12px;
-  background: #e2eeef;
+  background: #eceefb;
   padding: 3px 9px;
   font-size: 12px;
 }
@@ -201,7 +201,7 @@ summary {
 }
 .progress {
   height: 8px;
-  background: #d2dfe4;
+  background: #e1e4f2;
   border-radius: 9px;
   overflow: hidden;
 }
@@ -331,7 +331,7 @@ pre {
 }
 .question {
   font-size: 13px;
-  color: #08716d;
+  color: #3d4bb8;
   margin: 2px 0 8px;
   line-height: 1.4;
 }
@@ -345,14 +345,14 @@ pre {
 .calc-ranges {
   margin: 12px 0;
   padding: 10px 12px;
-  border: 1px solid #dce5e9;
+  border: 1px solid #e3e6f0;
   border-radius: 8px;
-  background: #f5f9fa;
+  background: #f6f7fc;
 }
 .calc-ranges summary {
   cursor: pointer;
   font-weight: 600;
-  color: #08716d;
+  color: #3d4bb8;
 }
 .range-table {
   margin: 8px 0;
@@ -362,7 +362,7 @@ pre {
   gap: 16px;
   justify-content: space-between;
   padding: 7px 0;
-  border-bottom: 1px solid #dce5e9;
+  border-bottom: 1px solid #e3e6f0;
 }
 .range-table strong {
   text-align: right;
@@ -382,12 +382,12 @@ pre {
 #dose {
   white-space: normal;
   font-weight: 600;
-  color: #153e52;
+  color: #252b5c;
   line-height: 1.5;
 }
 .calc-insight {
   border-left: 3px solid var(--teal);
-  background: #f0f7f7;
+  background: #f1f2fc;
   padding: 12px 14px;
   border-radius: 6px;
   margin: 12px 0;
@@ -401,12 +401,12 @@ pre {
 .vx-dose {
   margin: 8px 0;
   padding: 10px;
-  border: 1px solid #d8e4e8;
+  border: 1px solid #e3e6f0;
   border-radius: 8px;
 }
 .vx-tag {
   font-size: 0.78em;
-  color: #42616d;
+  color: #5a6185;
   font-weight: normal;
 }
 .vx-source {
@@ -426,12 +426,12 @@ pre {
 .inline-terms,
 .inline-help,
 .scope-ai {
-  border: 1px solid #cce2e1;
-  background: #f4faf9;
+  border: 1px solid #d9ddf7;
+  background: #f5f6fd;
   border-radius: 8px;
   padding: 10px 12px;
   margin: 8px 0;
-  color: #173244;
+  color: #1d2240;
   font-size: 13px;
 }
 .inline-terms[hidden] {
@@ -439,7 +439,7 @@ pre {
 }
 .inline-terms strong,
 .inline-help strong {
-  color: #08716d;
+  color: #3d4bb8;
 }
 .inline-terms div,
 .inline-help div {
@@ -450,7 +450,7 @@ pre {
   margin-top: 6px;
 }
 .scope-ai summary {
-  color: #08716d;
+  color: #3d4bb8;
 }
 .scope-ai textarea {
   margin: 8px 0;

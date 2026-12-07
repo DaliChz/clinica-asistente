@@ -40,7 +40,7 @@ header .brand strong {
   white-space: nowrap;
 }
 header .brand span {
-  color: #087c78;
+  color: #4453c7;
 }
 header .brand small {
   white-space: nowrap;
@@ -136,7 +136,7 @@ body.side-off aside {
     top: var(--hdr);
     width: min(400px, 88vw);
     z-index: 25;
-    box-shadow: -6px 0 24px #10283a40;
+    box-shadow: -6px 0 24px #1e214740;
   }
   body.side-open aside {
     display: block;
@@ -168,7 +168,7 @@ body.side-off aside {
     z-index: 25;
     flex-direction: column;
     padding: 14px 10px;
-    box-shadow: 6px 0 24px #10283a40;
+    box-shadow: 6px 0 24px #1e214740;
   }
   body.nav-open nav {
     display: block;
@@ -188,7 +188,7 @@ body.side-off aside {
   display: none;
   position: fixed;
   inset: var(--hdr) 0 0 0;
-  background: #10283a55;
+  background: #1e214755;
   z-index: 24;
 }
 @media (max-width: 1180px) {
@@ -264,12 +264,12 @@ summary {
   border-radius: 10px;
   padding: 12px 14px;
   margin: 10px 0 14px;
-  background: #f7fafb;
+  background: #f8f9fd;
 }
 .fuel-bar {
   height: 12px;
   border-radius: 6px;
-  background: #dce5e9;
+  background: #e3e6f0;
   overflow: hidden;
 }
 .fuel-bar span {
@@ -321,7 +321,7 @@ summary {
   position: fixed;
   inset: 0;
   z-index: 45;
-  background: #10283a66;
+  background: #1e214766;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -364,8 +364,8 @@ summary {
   margin: 0;
 }
 .side-card.orient {
-  border: 1px solid #b9dcd9;
-  background: #f1faf9;
+  border: 1px solid #d9d3f6;
+  background: #f7f5fe;
   border-radius: 10px;
   padding: 12px;
   margin-bottom: 12px;
@@ -394,11 +394,11 @@ summary {
   max-width: 92%;
 }
 .chat .msg.user {
-  background: #e2eeef;
+  background: #eceefb;
   margin-left: auto;
 }
 .chat .msg.assistant {
-  background: #f7fafb;
+  background: #f8f9fd;
   border: 1px solid var(--line);
 }
 .chat .msg small {
@@ -426,13 +426,13 @@ p.tip {
   border-radius: 8px;
   padding: 10px 12px;
   margin: 8px 0 12px;
-  background: #f7fafb;
+  background: #f8f9fd;
 }
 .calc-result {
   margin-top: 10px;
   padding: 10px 12px;
   border-radius: 8px;
-  background: #eef6f6;
+  background: #eef0fc;
   font-size: 15px;
 }
 .term-row {
@@ -442,7 +442,7 @@ p.tip {
   gap: 8px;
 }
 .term-done {
-  color: #0b5f5b;
+  color: #2f3c9e;
   margin-bottom: 6px;
 }
 .term-auto {
@@ -469,7 +469,7 @@ p.tip {
 }
 .scope-ai pre,
 #aiResult pre {
-  background: #f7fafb;
+  background: #f8f9fd;
   border: 1px solid var(--line);
   border-radius: 8px;
   padding: 12px;
