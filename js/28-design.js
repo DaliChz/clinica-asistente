@@ -1,4 +1,5 @@
-// v13 design: grouped menu with progress, patient bar, in-page jump chips, collapsible panels,
+// v13–14 design: tabs in the order of the paper form, steps inside each tab, patient in the header,
+// assistance panel docked on the right, in-page jump chips, collapsible panels,
 // compact field guides, dictation in the label row, auto-growing text boxes.
 // Only changes presentation: every field, id and handler from the earlier files stays the same.
 "use strict";
@@ -21,19 +22,33 @@ const ICONS = {
 };
 const icon = (k) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[k]}"/></svg>`;
 
-// ---- Menu groups ----
+// ---- Navigation: tabs that follow the order of the paper form, steps inside each tab ----
+// [id, tab label, icon, sections]. Tabs marked "record" count toward the history progress.
 const NAV_GROUPS = [
-  ["", ["exp"]],
-  ["Interrogatorio", ["ficha", "motivo", "ahf", "apnp", "vacc", "app", "meds", "repro", "ros"]],
-  ["Exploración y cierre", ["ef", "lab", "integ", "soap", "present", "bib"]],
-  ["Inteligencia artificial", ["ai", "chat"]],
-  ["Consulta", ["farm", "tools", "material", "refs"]],
-  ["Sistema", ["export", "config"]],
+  ["exp", "Expedientes", "folder", ["exp"]],
+  ["ficha", "Ficha y motivo", "id", ["ficha", "motivo"], true],
+  ["ant", "Antecedentes", "list", ["ahf", "apnp", "vacc", "app", "meds", "repro"], true],
+  ["ros", "Sistemas", "pulse", ["ros"], true],
+  ["ef", "Exploración", "steth", ["ef", "lab"], true],
+  ["plan", "Diagnóstico y plan", "clip", ["integ", "soap", "present", "bib"], true],
+  ["ia", "IA", "spark", ["ai", "chat"]],
+  ["ref", "Consulta", "book", ["farm", "tools", "material", "refs"]],
+  ["sys", "Respaldo y ajustes", "gear", ["export", "config"], false, true],
 ];
+Object.assign(ICONS, {
+  id: "M4 5h16v14H4zM8 10a2 2 0 1 0 4 0 2 2 0 0 0-4 0M6.5 16c.6-1.6 2-2.5 3.5-2.5s2.9.9 3.5 2.5M15 9h3M15 13h3",
+  list: "M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01",
+  pulse: "M3 12h4l2-5 4 10 2-5h6",
+  steth: "M6 3v6a4 4 0 0 0 8 0V3M10 13v3a4 4 0 0 0 8 0v-2M18 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4",
+  clip: "M9 4h6v3H9zM7 5H5v16h14V5h-2M8 12h8M8 16h5",
+  x: "M6 6l12 12M18 6L6 18",
+});
 const NAV_ICONS = { exp: "folder", farm: "pill", tools: "calc", ai: "spark", chat: "chat", material: "book", refs: "shelf", export: "export", config: "gear" };
-const recordSections = () => sections.filter(([k, l]) => /^\d/.test(l) && k !== "material").map(([k]) => k);
+const recordFlow = () => NAV_GROUPS.filter((g) => g[4]).flatMap((g) => g[3]).filter((k) => sections.some((s) => s[0] === k));
+const recordSections = recordFlow;
 const sectionLabel = (k) => (sections.find((s) => s[0] === k)?.[1] || k).replace(/^\d+[a-z]? · /, "");
 const sectionNum = (k) => (sections.find((s) => s[0] === k)?.[1].match(/^(\d+[a-z]?) · /) || [])[1]?.replace(/^0/, "");
+const groupOf = (k) => NAV_GROUPS.find((g) => g[3].includes(k)) || ["otros", "Otros", "book", sections.map(([s]) => s).filter((s) => !NAV_GROUPS.some((g) => g[3].includes(s)))];
 
 // A section counts as started when it holds any recorded data.
 function sectionFilled(k, x = c()) {
@@ -52,62 +67,68 @@ function sectionFilled(k, x = c()) {
   return false;
 }
 function recordProgress(x = c()) {
-  let ks = recordSections();
+  let ks = recordFlow();
   return { done: ks.filter((k) => sectionFilled(k, x)).length, total: ks.length };
 }
 
-function navHtml() {
+function tabsHtml() {
   let x = c(),
-    used = new Set(NAV_GROUPS.flatMap(([, ks]) => ks)),
-    groups = [...NAV_GROUPS, ["Otros", sections.map(([k]) => k).filter((k) => !used.has(k))]],
-    item = (k) => {
-      if (!sections.some((s) => s[0] === k)) return "";
-      let n = recordSections().includes(k) && sectionNum(k),
-        done = n && sectionFilled(k, x);
-      return `<button class="nav-item ${k === page ? "active" : ""}" data-k="${k}" onclick="go('${k}')">${
-        n ? `<span class="num ${done ? "done" : ""}">${done ? "✓" : esc(n)}</span>` : `<span class="num ico">${icon(NAV_ICONS[k] || "book")}</span>`
-      }<span class="nl">${esc(sectionLabel(k))}</span></button>`;
-    },
-    pr = x ? recordProgress(x) : null;
-  return (
-    (pr
-      ? `<div class="nav-progress"><div class="row"><small>Avance de la historia</small><b>${pr.done}/${pr.total}</b></div><div class="progress"><i style="width:${(pr.done / pr.total) * 100}%"></i></div></div>`
-      : "") +
-    groups
-      .filter(([, ks]) => ks.length)
-      .map(([t, ks]) => `<div class="nav-group">${t ? `<small class="nav-title">${esc(t)}</small>` : ""}${ks.map(item).join("")}</div>`)
-      .join("")
-  );
+    cur = groupOf(page)[0];
+  return NAV_GROUPS.filter((g) => !g[5])
+    .map(([id, label, ic, ks, rec]) => {
+      let n = rec && x ? ks.filter((k) => sectionFilled(k, x)).length : 0,
+        badge = rec && x ? `<span class="tab-count ${n === ks.length ? "full" : ""}">${n === ks.length ? "✓" : n + "/" + ks.length}</span>` : "";
+      return `<button class="tab ${id === cur ? "active" : ""}" data-g="${id}" onclick="go('${ks[0] === "exp" || !x || !rec ? ks[0] : ks.find((k) => !sectionFilled(k, x)) || ks[0]}')">${icon(ic)}<span class="tl">${esc(label)}</span>${badge}</button>`;
+    })
+    .join("");
+}
+function stepsHtml() {
+  let [, label, , ks, rec] = groupOf(page),
+    x = c();
+  if (ks.length < 2) return "";
+  return `<div class="steps" role="tablist" aria-label="${esc(label)}">${ks
+    .filter((k) => sections.some((s) => s[0] === k))
+    .map((k) => {
+      let n = sectionNum(k),
+        done = rec && x && sectionFilled(k, x);
+      return `<button class="step ${k === page ? "active" : ""} ${done ? "done" : ""}" data-k="${k}" onclick="go('${k}')">${
+        rec ? `<span class="num">${done ? "✓" : esc(n || "")}</span>` : `<span class="num ico">${icon(NAV_ICONS[k] || "book")}</span>`
+      }<span>${esc(sectionLabel(k))}</span></button>`;
+    })
+    .join("")}</div>`;
 }
 const prevRenderDesign = render;
 render = function () {
   prevRenderDesign();
-  $("nav").innerHTML = navHtml();
-  $("nav").querySelector(".active")?.scrollIntoView({ block: "nearest" });
+  $("nav").innerHTML = tabsHtml();
+  $("nav").querySelector(".active")?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  updateHeaderPatient();
 };
-// Keep the ✓ marks and the progress current without re-rendering the page.
+// Keep the ✓ marks current without re-rendering the page.
 function refreshNavMarks() {
-  let nav = $("nav"),
-    x = c();
-  if (!nav || !x) return;
-  for (let b of nav.querySelectorAll(".nav-item[data-k]")) {
-    let k = b.dataset.k,
-      n = recordSections().includes(k) && sectionNum(k),
-      s = b.querySelector(".num");
-    if (!n || !s) continue;
-    let done = sectionFilled(k, x);
-    s.classList.toggle("done", done);
-    s.textContent = done ? "✓" : n;
-  }
-  let pr = recordProgress(x),
-    p = nav.querySelector(".nav-progress");
-  if (p) {
-    p.querySelector("b").textContent = pr.done + "/" + pr.total;
-    p.querySelector("i").style.width = (pr.done / pr.total) * 100 + "%";
+  if (!$("nav")) return;
+  $("nav").innerHTML = tabsHtml();
+  let x = c();
+  for (let b of document.querySelectorAll("main .step[data-k]")) {
+    let done = groupOf(b.dataset.k)[4] && x && sectionFilled(b.dataset.k, x),
+      s = b.querySelector(".num:not(.ico)");
+    b.classList.toggle("done", !!done);
+    if (s) s.textContent = done ? "✓" : sectionNum(b.dataset.k) || "";
   }
 }
+// "Siguiente: Heredofamiliares" follows the form, skipping reference pages.
+buttons = function () {
+  let flow = recordFlow(),
+    i = flow.indexOf(page);
+  if (i < 0) return "";
+  let prev = flow[i - 1],
+    next = flow[i + 1];
+  return `<div class="row flow-nav">${prev ? `<button onclick="go('${prev}')">${icon("left")}<span>${esc(sectionLabel(prev))}</span></button>` : ""}<span class="grow"></span>${
+    next ? `<button class="primary" onclick="go('${next}')"><span>Siguiente: ${esc(sectionLabel(next))}</span>${icon("right")}</button>` : `<button class="primary" onclick="printForm()">Generar PDF del formato</button>`
+  }</div>`;
+};
 
-// ---- Patient bar ----
+// ---- Patient in the header ----
 function patientName(x) {
   let f = x.f,
     full = [f.nombre, f.ap_pat, f.ap_mat].map((s) => String(s || "").trim()).filter(Boolean).join(" ");
@@ -133,19 +154,41 @@ function vitalChips(x) {
   if (v.spo) a.push(["SpO₂", v.spo + "%"]);
   return a.map(([k, val]) => `<span class="vchip"><small>${k}</small>${esc(String(val))}</span>`).join("");
 }
-function patientBar(x) {
+function updateHeaderPatient() {
+  let el = $("hpatient"),
+    x = c();
+  if (!el) return;
+  document.body.classList.toggle("has-patient", !!x);
+  if (!x) return (el.innerHTML = "");
   let f = x.f,
     p = patient(),
     name = patientName(x),
     vi = p ? p.visits.findIndex((v) => v.id === x.id) + 1 : 1,
-    meta = [f.edad ? f.edad + " años" : "", f.sexo && f.sexo !== "No especificado" ? f.sexo : "", f.etapa, "Consulta " + vi].filter(Boolean),
-    i = sections.findIndex((s) => s[0] === page),
-    prev = sections[Math.max(0, i - 1)][0],
-    next = sections[Math.min(sections.length - 1, i + 1)][0];
-  return `<div id="pbar"><div class="pb-id"><span class="avatar">${esc(initials(name))}</span><div class="pb-txt"><b>${esc(name)}</b><small>${esc(meta.join(" · "))}</small></div></div>
-  <div class="pb-mid">${f.mot ? `<span class="pb-mot" title="Motivo de consulta"><small>Motivo</small>${esc(f.mot)}</span>` : ""}${vitalChips(x)}</div>
-  <div class="pb-nav"><button class="mini" onclick="go('${prev}')" aria-label="Apartado anterior">${icon("left")}</button><button class="mini primary" onclick="go('${next}')" aria-label="Apartado siguiente">${icon("right")}</button></div></div>`;
+    meta = [f.edad ? f.edad + " años" : "", f.sexo && f.sexo !== "No especificado" ? f.sexo : "", f.etapa, "Consulta " + vi].filter(Boolean);
+  el.innerHTML = `<button class="pt" onclick="go('exp')" title="Cambiar de expediente"><span class="avatar">${esc(initials(name))}</span><span class="pb-txt"><b>${esc(name)}</b><small>${esc(meta.join(" · "))}</small></span></button><div class="pb-mid">${
+    f.mot ? `<span class="pb-mot" title="Motivo de consulta"><small>Motivo</small>${esc(f.mot)}</span>` : ""
+  }${vitalChips(x)}</div>`;
 }
+
+// ---- Assistance panel: docked on the right, stays open until you close it ----
+toggleSide = function () {
+  let off = !document.body.classList.contains("side-off");
+  document.body.classList.toggle("side-off", off);
+  document.body.classList.remove("side-open");
+  saveSettings({ sideOff: off });
+  syncSideBtn();
+};
+closeDrawers = function () {
+  document.body.classList.remove("nav-open");
+};
+function syncSideBtn() {
+  $("sideBtn")?.classList.toggle("on", !document.body.classList.contains("side-off"));
+}
+applyUiPrefs = function () {
+  document.body.classList.remove("nav-off");
+  document.body.classList.toggle("side-off", !!settings().sideOff);
+  syncSideBtn();
+};
 
 // ---- Field guides: shown on empty fields, folded once the field has an answer ----
 function applyHintMode() {
@@ -269,9 +312,8 @@ function enhanceMain() {
   }
   for (let t of m.querySelectorAll("textarea")) autoGrow(t);
 
-  // Patient bar on record pages
-  let x = c();
-  if (x && !["exp", "config"].includes(page) && sections.some((s) => s[0] === page)) m.insertAdjacentHTML("afterbegin", patientBar(x));
+  // Steps of the current tab
+  m.insertAdjacentHTML("afterbegin", stepsHtml());
 }
 
 const prevRenderMainDesign = renderMain;
@@ -289,8 +331,7 @@ document.addEventListener("change", (e) => {
   if (fld) markFilled(fld);
   if (e.target.closest?.("main")) {
     refreshNavMarks();
-    let bar = $("pbar");
-    if (bar && c()) bar.outerHTML = patientBar(c());
+    updateHeaderPatient();
   }
 });
 document.addEventListener("keydown", (e) => {
@@ -300,3 +341,11 @@ document.addEventListener("keydown", (e) => {
   }
 });
 applyHintMode();
+
+// Name, age, sex, stage and reason for visit also show in the header as they are typed.
+const HEADER_KEYS = new Set(["nombre", "ap_pat", "ap_mat", "alias", "edad", "fnac", "sexo", "etapa", "mot"]);
+const prevSetfDesign = setf;
+setf = function (k, v) {
+  prevSetfDesign(k, v);
+  if (HEADER_KEYS.has(k)) updateHeaderPatient();
+};
