@@ -27,7 +27,7 @@ function configPage() {
       <details><summary>Cómo obtener la clave (la suscripción de ChatGPT no incluye la API)</summary><ol>
       <li>Entra a ${link("https://platform.openai.com/", "platform.openai.com")} con la misma cuenta de ChatGPT.</li>
       <li>En ${link("https://platform.openai.com/settings/organization/billing/overview", "Billing")}, agrega un método de pago y compra crédito (el mínimo es de unos 5 USD). La API es de prepago y se cobra aparte de ChatGPT Plus.</li>
-      <li>En ${link("https://platform.openai.com/settings/organization/limits", "Limits")}, fija un presupuesto mensual (por ejemplo 16 USD ≈ 300 MXN) para no pasarte.</li>
+      <li>Deja <b>desactivada la recarga automática</b> (auto-recharge): así nunca se cobra más de lo que compraste; al acabarse el saldo, la IA simplemente deja de responder. Un límite en ${link("https://platform.openai.com/settings/organization/limits", "Limits")} solo hace falta si activas la recarga automática.</li>
       <li>En ${link("https://platform.openai.com/api-keys", "API keys")}, pulsa «Create new secret key», cópiala y pégala arriba. Solo se muestra una vez.</li>
       <li>Pulsa «Guardar y comprobar» y elige un modelo.</li></ol></details>`,
     ) +
