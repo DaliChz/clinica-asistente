@@ -71,7 +71,7 @@ function apiError(status, j) {
   if (status === 404 || /model/i.test(m)) return Error("Modelo no disponible para tu cuenta (" + m + "). Elige otro en Configuración.");
   return Error(m || "Error " + status + " del servicio de IA");
 }
-function countUsage(inTok = 0, outTok = 0) {
+function countUsage(inTok = 0, outTok = 0, target = null) {
   let month = new Date().toISOString().slice(0, 7),
     u = settings().usage;
   if (u?.month !== month) u = { month, requests: 0, input: 0, output: 0 };
@@ -79,9 +79,11 @@ function countUsage(inTok = 0, outTok = 0) {
   u.input += inTok;
   u.output += outTok;
   saveSettings({ usage: u });
+  recordFuel(inTok, outTok, target);
 }
 async function aiRequest(task, caseText) {
-  let s = settings();
+  let s = settings(),
+    target = patient(); // usage is charged to the history that was open when the request started
   if (!navigator.onLine) throw Error("Sin conexión a internet.");
   if (!s.apiKey) throw Error("Falta la clave de OpenAI: ve a Configuración.");
   if (!s.model) throw Error("Elige un modelo en Configuración.");
@@ -107,7 +109,7 @@ async function aiRequest(task, caseText) {
         .map((c) => c.text)
         .join("\n")
         .trim();
-      countUsage(j.usage?.input_tokens, j.usage?.output_tokens);
+      countUsage(j.usage?.input_tokens, j.usage?.output_tokens, target);
       if (!text) throw Error(j.status === "incomplete" ? "La respuesta quedó incompleta; intenta de nuevo." : "La IA no devolvió texto.");
       return text;
     }
@@ -127,7 +129,7 @@ async function aiRequest(task, caseText) {
       }),
       j2 = await r2.json().catch(() => ({}));
     if (!r2.ok) throw apiError(r2.status, j2);
-    countUsage(j2.usage?.prompt_tokens, j2.usage?.completion_tokens);
+    countUsage(j2.usage?.prompt_tokens, j2.usage?.completion_tokens, target);
     return String(j2.choices?.[0]?.message?.content || "").trim() || "La IA no devolvió texto.";
   } catch (e) {
     if (e.name === "AbortError") throw Error("La IA tardó demasiado (más de 3 minutos). Intenta de nuevo o usa un modelo más rápido.");
@@ -202,6 +204,7 @@ function aiPage(x) {
   return (
     heading("Asistente de IA", "Análisis del caso completo con OpenAI. Ninguna sugerencia cambia la historia automáticamente.") +
     aiKeyAlert() +
+    fuelGauge(true) +
     panel(
       "1. Analizar el caso",
       `<p>La IA recibe los datos clínicos de la consulta activa. Nombre, domicilio, teléfono, cama y fecha de nacimiento se eliminan automáticamente; la edad y el sexo sí se envían.</p><label><input type="checkbox" id="includeMaterials"> Incluir extractos de materiales vinculados (${selectedMaterials().length})</label><div class="row"><button id="aiGo" class="primary" onclick="aiText='';callAI()">Analizar caso con IA</button><button onclick="copyAI()">Copiar solicitud (ChatGPT)</button></div><details><summary>Ver o editar el texto que se envía</summary><p class="note">Si lo editas, se enviará tu versión (también se eliminan los identificadores).</p><textarea id="aiInput" style="min-height:220px" placeholder="Pulsa «Preparar» para ver el texto" oninput="aiText=this.value">${esc(aiText)}</textarea><div class="row"><button class="mini" onclick="prepareAI()">Preparar de nuevo</button><button class="mini" onclick="callAI()">Enviar este texto</button></div></details>`,

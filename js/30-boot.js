@@ -6,6 +6,7 @@
   await loadStored();
   render();
   updateBackupBadge();
+  updateFuelChip();
   if ("serviceWorker" in navigator && isSecureContext)
     navigator.serviceWorker.register("sw.js").catch((e) => console.warn("Service worker:", e));
 })();

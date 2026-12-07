@@ -19,6 +19,7 @@ No build step, no dependencies: plain HTML/CSS/JS. Scripts are classic scripts s
 | `js/21-storage.js` | Autosave to IndexedDB, encrypted backups (same format as v10) shared via Android share sheet. |
 | `js/22-ai-openai.js` | OpenAI calls from the device (Responses API, Chat Completions fallback), automatic de-identification. |
 | `js/23-tablet-ui.js` | Configuración page, layout toggles, dictation. |
+| `js/24-ai-fuel.js` | AI fuel gauge: credit left, tokens per clinical history, histories left. |
 | `js/30-boot.js` | Start-up and service worker registration. |
 | `sw.js` | Offline cache (network first). Add new files to `FILES`. |
 

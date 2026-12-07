@@ -1,7 +1,7 @@
 // Tablet edition · pages (Expedientes, Asistente de IA, Configuración), layout toggles, dictation.
 "use strict";
 
-const APP_VERSION = "11.0";
+const APP_VERSION = "11.1";
 sections.push(["config", "Configuración"]);
 
 // ---- Configuration page ----
@@ -31,9 +31,10 @@ function configPage() {
       <li>En ${link("https://platform.openai.com/api-keys", "API keys")}, pulsa «Create new secret key», cópiala y pégala arriba. Solo se muestra una vez.</li>
       <li>Pulsa «Guardar y comprobar» y elige un modelo.</li></ol></details>`,
     ) +
+    fuelPanel() +
     panel(
       "Respaldo",
-      `<p>Los expedientes se guardan solos en la tablet, pero se pierden si se borran los datos de Chrome o se restablece el equipo. El respaldo crea un archivo cifrado; al compartirlo, elige <b>Drive</b> para guardarlo en Google Drive.</p>
+      `<p>Los expedientes se guardan solos en la tablet, pero se pierden si se borran los datos de Chrome o se restablece el equipo. El respaldo crea un archivo cifrado con tu contraseña. No necesitas enlace ni correo: al pulsar «Crear respaldo ahora» se abre el menú de Android para compartir; elige <b>Drive</b>, escoge la carpeta y pulsa <b>Guardar</b>.</p>
       <p><b>Último respaldo:</b> ${d === null ? "nunca" : d === 0 ? "hoy" : "hace " + d + " día(s)"}.</p>
       <label for="cfgPwd">Contraseña de respaldo (mínimo 12 caracteres; ${s.backupPwd ? "ya definida, escribe otra para cambiarla" : "todavía no definida"})</label>
       <div class="row"><input id="cfgPwd" class="grow" type="password" autocomplete="new-password"><button onclick="let v=$('cfgPwd').value;if(v.length<12)return toast('Usa al menos 12 caracteres.');saveSettings({backupPwd:v});$('cfgPwd').value='';toast('Contraseña guardada');renderMain()">Guardar contraseña</button></div>
