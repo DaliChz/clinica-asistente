@@ -20,7 +20,7 @@ function configPage() {
       <p id="cfgStatus" class="note" role="status">${s.apiKey ? "Clave guardada." : "Sin clave."}</p>
       ${
         models.length
-          ? `<label for="cfgModel">Modelo</label><select id="cfgModel" onchange="saveSettings({model:this.value});toast('Modelo guardado');renderMain()"><option value="">Elige un modelo</option>${models.map((m) => `<option ${m === s.model ? "selected" : ""}>${esc(m)}</option>`).join("")}</select><p class="note">Los modelos «mini» cuestan menos y responden más rápido; los grandes razonan mejor. Consulta los precios en ${link("https://openai.com/api/pricing/", "openai.com/api/pricing")}. Puedes cambiar de modelo cuando quieras.</p>`
+          ? `<label for="cfgModel">Modelo</label><select id="cfgModel" onchange="saveSettings({model:this.value});toast('Modelo guardado');renderMain()"><option value="">Elige un modelo</option>${models.map((m) => `<option ${m === s.model ? "selected" : ""}>${esc(m)}</option>`).join("")}</select><p class="note">Recomendado: <b>gpt-6.2-sol</b> (buen razonamiento clínico a precio medio). Los «terra», «luna», «mini» y «nano» cuestan menos pero razonan menos; «astra» y «pro» son mucho más caros. Evita los que OpenAI retira (gpt-5, gpt-5-mini, o3). Consulta los precios en ${link("https://openai.com/api/pricing/", "openai.com/api/pricing")}. Puedes cambiar de modelo cuando quieras.</p>`
           : ""
       }
       <p><b>Uso este mes:</b> ${u.requests} solicitudes · ${u.input.toLocaleString("es-MX")} tokens de entrada · ${u.output.toLocaleString("es-MX")} de salida. ${link("https://platform.openai.com/usage", "Ver gasto real")}</p>
