@@ -81,14 +81,16 @@ function countUsage(inTok = 0, outTok = 0, target = null) {
   saveSettings({ usage: u });
   recordFuel(inTok, outTok, target);
 }
-async function aiRequest(task, caseText) {
+// caseText: a string, or an array of {role:"user"|"assistant", content} for a conversation.
+// opts.instructions replaces the task prompt (used for JSON extraction, chat and orientation).
+async function aiRequest(task, caseText, opts = {}) {
   let s = settings(),
     target = patient(); // usage is charged to the history that was open when the request started
   if (!navigator.onLine) throw Error("Sin conexión a internet.");
   if (!s.apiKey) throw Error("Falta la clave de OpenAI: ve a Configuración.");
   if (!s.model) throw Error("Elige un modelo en Configuración.");
-  let input = deidentify(caseText),
-    instructions = AI_PROMPTS[task] + AI_FORMAT,
+  let input = Array.isArray(caseText) ? caseText.map((m) => ({ role: m.role, content: deidentify(m.content) })) : deidentify(caseText),
+    instructions = opts.instructions || AI_PROMPTS[task] + AI_FORMAT,
     headers = { "Content-Type": "application/json", Authorization: "Bearer " + s.apiKey },
     ctrl = new AbortController(),
     timer = setTimeout(() => ctrl.abort(), 180000);
@@ -121,10 +123,7 @@ async function aiRequest(task, caseText) {
         signal: ctrl.signal,
         body: JSON.stringify({
           model: s.model,
-          messages: [
-            { role: "system", content: instructions },
-            { role: "user", content: input },
-          ],
+          messages: [{ role: "system", content: instructions }, ...(Array.isArray(input) ? input : [{ role: "user", content: input }])],
         }),
       }),
       j2 = await r2.json().catch(() => ({}));

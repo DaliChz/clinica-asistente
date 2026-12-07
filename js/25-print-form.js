@@ -410,20 +410,25 @@ async function buildFormPdf() {
   if (hasPositive(f.actividad)) W.check(1, [36, 84.4]);
   W.line(1, 172, 263, 84, f.actividad, "Actividad física");
   const nums = (t, re) => (re.exec(norm(t || "")) || [])[1] || "";
-  if (hasPositive(f.tabaco)) {
+  // Smoking / alcohol: structured calculator fields first (v12), text parsing as a fallback.
+  let smokes = f.tab_estado ? !/^Nunca/.test(f.tab_estado) : hasPositive(f.tabaco);
+  if (smokes) {
     W.check(1, [36, 102.7]);
-    W.text(1, nums(f.tabaco, /(\d+)\s*(cig|tabaco|al dia|diario)/), 172, 110.5);
-    W.text(1, nums(f.tabaco, /(\d+)\s*anos/), 323, 110.5);
-    if (/ex.?fumador|pasivo|dejo|suspendi/i.test(norm(f.tabaco))) W.check(1, [366.5, 103.7]);
-    extra.push(["Tabaquismo", f.tabaco]);
+    W.text(1, f.tab_cig || nums(f.tabaco, /(\d+)\s*(cig|tabaco|al dia|diario)/), 172, 110.5);
+    W.text(1, f.tab_anos || nums(f.tabaco, /(\d+)\s*anos/), 323, 110.5);
+    if (/Exfumador|pasivo/.test(f.tab_estado || "") || /ex.?fumador|pasivo|dejo|suspendi/i.test(norm(f.tabaco))) W.check(1, [366.5, 103.7]);
   }
-  if (hasPositive(f.alcohol)) {
+  if (txt(f.tabaco)) extra.push(["Tabaquismo", f.tabaco]);
+  let drinks = f.alc_estado ? f.alc_estado !== "No consume" : hasPositive(f.alcohol);
+  if (drinks) {
     W.check(1, [36, 120.9]);
-    W.text(1, nums(f.alcohol, /(\d+)\s*(copas|cervezas|bebidas|tragos|vasos)/), 172, 128.8);
-    W.text(1, nums(f.alcohol, /(\d+)\s*anos/), 350, 128.8);
-    if (/ex.?alcoholic|ocasional|social/i.test(norm(f.alcohol))) W.check(1, [389, 122.2]);
-    extra.push(["Alcohol", f.alcohol]);
+    let perWeek = +f.alc_num > 0 && +f.alc_freq > 0 ? String(+f.alc_num * +f.alc_freq) : "";
+    W.text(1, perWeek || nums(f.alcohol, /(\d+)\s*(copas|cervezas|bebidas|tragos|vasos)/), 172, 128.8);
+    W.text(1, f.alc_anos || nums(f.alcohol, /(\d+)\s*anos/), 350, 128.8);
+    if (/Exconsumidor|Ocasional/.test(f.alc_estado || "") || /ex.?alcoholic|ocasional|social/i.test(norm(f.alcohol))) W.check(1, [389, 122.2]);
+    if (f.alc_bebida) extra.push(["Alcohol · bebida habitual", labeled([["Bebida", f.alc_bebida], ["Bebidas por ocasión", f.alc_num], ["Ocasiones por semana", f.alc_freq]])]);
   }
+  if (txt(f.alcohol)) extra.push(["Alcohol", f.alcohol]);
   if (hasPositive(f.sust)) {
     W.check(1, [36, 139.7]);
     W.line(1, 160, 237, 140, f.sust, "Drogadicción");
@@ -435,29 +440,46 @@ async function buildFormPdf() {
   W.line(1, 427, 466, 159, /descono/i.test(f.grupo || "") ? "" : f.grupo, "Tipo sanguíneo");
   if (/descono/i.test(f.grupo || "")) W.check(1, [465.5, 159.8]);
   let viv = join([f.vivienda, f.agua], "; "),
-    g = (xx, top) => [xx - 0.5, top + 1.8, 6.5, 6.5];
-  W.text(1, nums(viv, /(\d+)\s*(habitantes|personas|integrantes|convivientes)/), 183, 185);
-  for (let b of keywordBoxes(viv, [
-    ["propia", g(54, 188)],
-    ["rentada", g(54, 199)],
-    ["renta", g(54, 199)],
-    ["prestada", g(54, 209)],
-    ["concreto", g(232, 188)],
-    ["ladrillo", g(232, 199)],
-    ["lamina", g(232, 209)],
-    ["vitropiso", g(419, 188)],
-    ["cemento", g(419, 199)],
-    ["tierra", g(419, 209)],
-    ["agua", g(54, 249)],
-    ["luz", g(54, 259)],
-    ["electricidad", g(54, 259)],
-    ["gas", g(54, 270)],
-    ["drenaje", g(54, 280)],
-  ]))
-    W.check(1, b);
-  if (txt(viv)) extra.push(["Vivienda (texto completo)", viv]);
+    g = (xx, top) => [xx - 0.5, top + 1.8, 6.5, 6.5],
+    pick = (value, opts) => opts[value] && W.check(1, opts[value]);
+  // Housing: structured boxes (v12) when filled, otherwise keywords in the notes.
+  if (f.viv_tenencia || f.viv_material || f.viv_piso || f.viv_serv) {
+    pick(f.viv_tenencia, { Propia: g(54, 188), Rentada: g(54, 199), Prestada: g(54, 209), Otro: g(54, 219) });
+    pick(f.viv_material, { Concreto: g(232, 188), Ladrillo: g(232, 199), Lámina: g(232, 209), Otro: g(232, 219) });
+    pick(f.viv_piso, { Vitropiso: g(419, 188), Cemento: g(419, 199), Tierra: g(419, 209), Otro: g(419, 219) });
+    W.line(1, 169, 230, 219, f.viv_tenencia_otro, "Vivienda: otro");
+    W.line(1, 350, 415, 219, f.viv_material_otro, "Material: otro");
+    W.line(1, 537, 590, 219, f.viv_piso_otro, "Piso: otro");
+    for (let sv of String(f.viv_serv || "").split("|")) pick(sv, { Agua: g(54, 249), Luz: g(54, 259), Gas: g(54, 270), Drenaje: g(54, 280), Ninguno: g(54, 290) });
+  } else
+    for (let b of keywordBoxes(viv, [
+      ["propia", g(54, 188)],
+      ["rentada", g(54, 199)],
+      ["renta", g(54, 199)],
+      ["prestada", g(54, 209)],
+      ["concreto", g(232, 188)],
+      ["ladrillo", g(232, 199)],
+      ["lamina", g(232, 209)],
+      ["vitropiso", g(419, 188)],
+      ["cemento", g(419, 199)],
+      ["tierra", g(419, 209)],
+      ["agua", g(54, 249)],
+      ["luz", g(54, 259)],
+      ["electricidad", g(54, 259)],
+      ["gas", g(54, 270)],
+      ["drenaje", g(54, 280)],
+    ]))
+      W.check(1, b);
+  W.text(1, f.viv_hab || nums(viv, /(\d+)\s*(habitantes|personas|integrantes|convivientes)/), 183, 185);
+  if (txt(viv)) extra.push(["Vivienda (notas)", viv]);
   let mas = f.mascotas || "";
-  if (txt(mas)) {
+  if (f.mas_si || f.mas_tipo) {
+    sinoBoxes(1, [255.9, 240.2, 7, 6.2], [279.7, 240.1, 7, 6.2], f.mas_si || (f.mas_tipo ? "Sí" : ""));
+    for (let t of String(f.mas_tipo || "").split("|")) pick(t, { Perro: g(183, 249), Gato: g(183, 260), Roedor: g(183, 270), Otro: g(183, 281) });
+    W.line(1, 301, 350, 280, f.mas_otro, "Mascotas: otro");
+    W.text(1, f.mas_num, 397, 246);
+    sinoBoxes(1, [515.3, 239.9, 7, 6.2], [541.4, 240.5, 7, 6.2], f.mas_inmun);
+  } else if (txt(mas)) {
     sinoBoxes(1, [255.9, 240.2, 7, 6.2], [279.7, 240.1, 7, 6.2], sinoText(mas));
     for (let b of keywordBoxes(mas, [
       ["perr", g(183, 249)],
@@ -469,8 +491,8 @@ async function buildFormPdf() {
       W.check(1, b);
     W.text(1, nums(mas, /(\d+)\s*(mascota|perro|gato|animal)/), 397, 246);
     if (/vacunad|inmunizad/.test(norm(mas))) W.check(1, /no (estan |esta )?(vacunad|inmunizad)/.test(norm(mas)) ? [541.4, 240.5, 7, 6.2] : [515.3, 239.9, 7, 6.2]);
-    extra.push(["Mascotas", mas]);
   }
+  if (txt(mas)) extra.push(["Mascotas (notas)", mas]);
   let vxs = vaccineAntigens(x),
     cell = (cx, cy) => [cx - 4, cy - 4, 8, 8];
   for (let [k, b] of [
